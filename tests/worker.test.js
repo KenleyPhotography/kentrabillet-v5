@@ -1,0 +1,10 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import worker,{validateBatch} from '../src/worker.js';
+const env={SUPABASE_URL:'https://example.supabase.co',SUPABASE_SERVICE_ROLE_KEY:'test-only-key',REGISTRATION_ACCESS_CODE:'test-code'};
+const req=(path,body,origin='https://kentra.test')=>new Request('https://kentra.test/api/'+path,{method:body?'POST':'GET',headers:{Origin:origin,'Content-Type':'application/json'},body:body?JSON.stringify(body):undefined});
+test('batch limits',()=>{assert.equal(validateBatch({name:' Concert ',quantity:1000,price:500}).name,'Concert');for(const quantity of [0,1001,1.5])assert.throws(()=>validateBatch({name:'Concert',quantity,price:500}));});
+test('missing config',async()=>assert.equal((await worker.fetch(req('dashboard'),{})).status,503));
+test('health',async()=>assert.equal((await worker.fetch(req('health'),env)).status,200));
+test('cross origin',async()=>assert.equal((await worker.fetch(req('login',{},'https://evil.test'),env)).status,403));
+test('session required',async()=>assert.equal((await worker.fetch(req('dashboard'),env)).status,401));

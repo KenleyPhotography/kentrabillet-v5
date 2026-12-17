@@ -1,0 +1,23 @@
+{
+  "name": "kentra-billet",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "wrangler dev",
+    "deploy": "wrangler deploy",
+    "test": "node --test tests/worker.test.js",
+    "check": "node --check src/worker.js && node --check public/app.js && node --check public/studio.js",
+    "test:supabase": "node --env-file=.dev.vars test-supabase.mjs"
+  },
+  "devDependencies": {
+    "wrangler": "4.170.0"
+  },
+  "dependencies": {
+    "@supabase/supabase-js": "2.120.1"
+  },
+  "allowScripts": {
+    "esbuild": true,
+    "workerd": true
+  }
+}

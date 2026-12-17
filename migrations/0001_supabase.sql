@@ -1,0 +1,27 @@
+-- Fresh database only. Do not rerun on an existing installation.
+BEGIN;
+CREATE TABLE public.sessions(token_hash text PRIMARY KEY, expires_at bigint NOT NULL);
+CREATE TABLE public.login_attempts(ip_hash text PRIMARY KEY, attempts integer NOT NULL DEFAULT 0, reset_at bigint NOT NULL);
+CREATE TABLE public.events(id uuid PRIMARY KEY DEFAULT gen_random_uuid(), name text NOT NULL CHECK(char_length(name) BETWEEN 3 AND 120), created_at timestamptz NOT NULL DEFAULT now());
+CREATE TABLE public.tickets(code text PRIMARY KEY, event_id uuid NOT NULL REFERENCES public.events(id), price integer NOT NULL CHECK(price>=0), status text NOT NULL DEFAULT 'available' CHECK(status IN ('available','sold','used')), created_at timestamptz NOT NULL DEFAULT now(), sold_at timestamptz, used_at timestamptz);
+CREATE INDEX tickets_event_status ON public.tickets(event_id,status);
+CREATE TABLE public.logs(id bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY, code text NOT NULL REFERENCES public.tickets(code), action text NOT NULL CHECK(action IN ('sold','used')), created_at timestamptz NOT NULL DEFAULT now());
+CREATE FUNCTION public.log_ticket_status() RETURNS trigger LANGUAGE plpgsql SET search_path='' AS $$ BEGIN IF (OLD.status='available' AND NEW.status='sold') OR (OLD.status='sold' AND NEW.status='used') THEN INSERT INTO public.logs(code,action) VALUES(NEW.code,NEW.status); END IF; RETURN NEW; END; $$;
+CREATE TRIGGER ticket_status_log AFTER UPDATE OF status ON public.tickets FOR EACH ROW EXECUTE FUNCTION public.log_ticket_status();
+CREATE FUNCTION public.generate_tickets(p_name text,p_quantity integer,p_price integer) RETURNS SETOF text LANGUAGE plpgsql SET search_path='' AS $$ DECLARE v_event uuid; BEGIN IF p_quantity IS NULL OR p_price IS NULL OR p_quantity NOT BETWEEN 1 AND 100 OR p_price NOT BETWEEN 0 AND 100000000 THEN RAISE EXCEPTION 'Invalid parameters'; END IF; INSERT INTO public.events(name) VALUES(p_name) RETURNING id INTO v_event; RETURN QUERY INSERT INTO public.tickets(code,event_id,price) SELECT 'KB-'||upper(replace(gen_random_uuid()::text,'-','')),v_event,p_price FROM generate_series(1,p_quantity) RETURNING code; END; $$;
+CREATE FUNCTION public.sell_ticket(p_code text) RETURNS boolean LANGUAGE plpgsql SET search_path='' AS $$ BEGIN UPDATE public.tickets SET status='sold',sold_at=now() WHERE code=p_code AND status='available'; RETURN FOUND; END; $$;
+CREATE FUNCTION public.validate_entry(p_code text) RETURNS boolean LANGUAGE plpgsql SET search_path='' AS $$ BEGIN UPDATE public.tickets SET status='used',used_at=now() WHERE code=p_code AND status='sold'; RETURN FOUND; END; $$;
+CREATE FUNCTION public.record_login_attempt(p_ip text,p_now bigint) RETURNS integer LANGUAGE plpgsql SET search_path='' AS $$ DECLARE v_attempts integer; BEGIN INSERT INTO public.login_attempts AS a(ip_hash,attempts,reset_at) VALUES(p_ip,1,p_now+900) ON CONFLICT(ip_hash) DO UPDATE SET attempts=CASE WHEN a.reset_at<=p_now THEN 1 ELSE a.attempts+1 END,reset_at=CASE WHEN a.reset_at<=p_now THEN p_now+900 ELSE a.reset_at END RETURNING attempts INTO v_attempts; RETURN v_attempts; END; $$;
+CREATE FUNCTION public.get_dashboard_stats() RETURNS jsonb LANGUAGE sql SET search_path='' AS $$ SELECT jsonb_build_object('issued',count(*),'available',count(*) FILTER(WHERE status='available'),'sold',count(*) FILTER(WHERE status IN ('sold','used')),'used',count(*) FILTER(WHERE status='used'),'revenue',coalesce(sum(price) FILTER(WHERE status IN ('sold','used')),0)) FROM public.tickets; $$;
+ALTER TABLE public.sessions ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.login_attempts ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.events ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.tickets ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.logs ENABLE ROW LEVEL SECURITY;
+REVOKE ALL ON public.sessions,public.login_attempts,public.events,public.tickets,public.logs FROM PUBLIC,anon,authenticated;
+GRANT USAGE ON SCHEMA public TO service_role;
+GRANT SELECT,INSERT,UPDATE,DELETE ON public.sessions,public.login_attempts,public.events,public.tickets,public.logs TO service_role;
+GRANT USAGE,SELECT ON SEQUENCE public.logs_id_seq TO service_role;
+REVOKE ALL ON FUNCTION public.log_ticket_status(),public.generate_tickets(text,integer,integer),public.sell_ticket(text),public.validate_entry(text),public.record_login_attempt(text,bigint),public.get_dashboard_stats() FROM PUBLIC,anon,authenticated;
+GRANT EXECUTE ON FUNCTION public.log_ticket_status(),public.generate_tickets(text,integer,integer),public.sell_ticket(text),public.validate_entry(text),public.record_login_attempt(text,bigint),public.get_dashboard_stats() TO service_role;
+COMMIT;
