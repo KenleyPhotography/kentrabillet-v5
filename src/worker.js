@@ -1,3 +1,7 @@
+import { marketplaceEvents } from './marketplace.js';
+import { paymentMethods, publicPaymentMethods } from './payments.js';
+import { scannerAdmin, scannerToken } from './scanner.js';
+import { generateWithAccess } from './access.js';
 import { getSupabase } from './supabase.js';
 
 const encoder = new TextEncoder();
@@ -98,7 +102,7 @@ async function api(request, env) {
 
         const raw = await request.text();
 
-        if (encoder.encode(raw).length > (['/api/studio/generate','/api/drafts/save'].includes(path) ? 12000000 : 8192)) {
+        if (encoder.encode(raw).length > (['/api/studio/generate','/api/drafts/save','/api/v6/poster'].includes(path) ? 12000000 : 8192)) {
             return json({
                 error: 'Requete trop volumineuse.'
             }, 413);
@@ -145,6 +149,49 @@ async function api(request, env) {
         check(await service.from('sessions').insert({token_hash:await hash(token),expires_at:now+28800,owner_id:profile.id}));
         return json({ok:true},200,{'Set-Cookie':cookie(token,request,28800)});
     }
+    const uuid=v=>typeof v==='string'&&/^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i.test(v);
+    const limited=async()=>check(await db.rpc('record_login_attempt',{p_ip:await hash((request.headers.get('CF-Connecting-IP')||'local')+path),p_now:now}))>5;
+    if(path==='/api/public/event' && request.method==='GET'){
+ const id=url.searchParams.get('id'); if(!uuid(id))return json({error:'Evenement invalide'},400);
+ const e=check(await db.from('events').select('id,name,description,venue,event_date,poster_url,kb_profiles!inner(active)').eq('id',id).eq('is_public',true).eq('kb_profiles.active',true).maybeSingle());
+ if(!e)return json({error:'Evenement indisponible'},404); delete e.kb_profiles; return json({event:e});
+ }
+ if(path==='/api/public/claim' && request.method==='POST'){
+ if(!uuid(body.id)||typeof body.code!=='string'||! /^[A-Z]{4,5}(?:-[A-Z2-9]{4}){4}$/.test(body.code))return json({error:'Code invalide'},400);
+ if(!/^[a-f0-9]{64}$/i.test(env.TICKET_ACCESS_SECRET||''))return json({error:'Configuration incomplete'},503);
+ if(await limited())return json({error:'Trop de tentatives'},429);
+ const key=await crypto.subtle.importKey('raw',encoder.encode(env.TICKET_ACCESS_SECRET),{name:'HMAC',hash:'SHA-256'},false,['sign']);
+ const h=Array.from(new Uint8Array(await crypto.subtle.sign('HMAC',key,encoder.encode(body.code))),b=>b.toString(16).padStart(2,'0')).join('');
+ const e=check(await db.from('events').select('name,design').eq('id',body.id).eq('is_public',true).maybeSingle()); if(!e)return json({error:'Evenement indisponible'},404);
+ const r=check(await db.rpc('kb_claim_ticket',{p_event:body.id,p_hash:h})); if(!r)return json({error:'Code indisponible'},409);
+ const t=check(await db.from('tickets').select('code,price').eq('code',r.ticket_code).single()); return json({ticket:{...t,name:e.name},design:e.design,payment_verified:false});
+ }
+ if(path.startsWith('/api/agent/')){
+ const sc=(t,age)=>`kb_scanner=${t}; HttpOnly; SameSite=Strict; Path=/api/agent/; Max-Age=${age}${url.protocol==='https:'?'; Secure':''}`;
+ if(path==='/api/agent/login'&&request.method==='POST'){
+ if(await limited())return json({error:'Trop de tentatives'},429);
+ const username=String(body.username||'').trim().toLowerCase(); if(!/^[a-z0-9_.-]{3,40}$/.test(username)||typeof body.password!=='string'||body.password.length>128)return json({error:'Identifiants invalides'},401);
+ const a=check(await db.from('kb_scanner_agents').select('id,auth_user_id,active').eq('username',username).maybeSingle()); if(!a?.active)return json({error:'Identifiants invalides'},401);
+ const u=await db.auth.admin.getUserById(a.auth_user_id); if(u.error)return json({error:'Identifiants invalides'},401);
+ const auth=await db.auth.signInWithPassword({email:u.data.user.email,password:body.password}); if(auth.error||auth.data.user?.id!==a.auth_user_id)return json({error:'Identifiants invalides'},401);
+ const service=getSupabase(env),token=scannerToken(); const ok=check(await service.rpc('kb_scanner_connect',{p_agent:a.id,p_hash:await hash(token),p_device:(request.headers.get('User-Agent')||'').slice(0,200)}));
+ return ok?json({ok:true},200,{'Set-Cookie':sc(token,28800)}):json({error:'Limite de trois sessions ou compte suspendu'},409);
+ }
+ const token=request.headers.get('Cookie')?.match(/(?:^|;\s*)kb_scanner=([^;]+)/)?.[1]; if(!token)return json({error:'Connexion requise'},401); const h=await hash(token);
+ const session=check(await db.from('kb_scanner_sessions').select('agent_id,kb_scanner_agents!inner(username,active,kb_profiles!inner(active))').eq('token_hash',h).gt('expires_at',now).eq('kb_scanner_agents.active',true).eq('kb_scanner_agents.kb_profiles.active',true).maybeSingle()); if(!session)return json({error:'Session expiree'},401);
+ if(path==='/api/agent/logout'&&request.method==='POST'){check(await db.from('kb_scanner_sessions').delete().eq('token_hash',h));return json({ok:true},200,{'Set-Cookie':sc('',0)});}
+ if(path==='/api/agent/me'&&request.method==='GET'){check(await db.from('kb_scanner_sessions').update({last_seen:new Date().toISOString()}).eq('token_hash',h));return json({username:session.kb_scanner_agents.username});}
+ if(path==='/api/agent/entry'&&request.method==='POST'){if(typeof body.code!=='string'||!/^KB-[A-F0-9]{32}$/.test(body.code))return json({error:'QR invalide'},400);return check(await db.rpc('kb_scanner_validate',{p_hash:h,p_code:body.code}))?json({ok:true}):json({error:'Billet refuse ou deja utilise'},409);}
+ return json({error:'Ressource introuvable'},404);
+ }
+    if(path==='/api/public/payment-methods' && request.method==='GET'){
+        const id=url.searchParams.get('id');
+        if(!uuid(id)) return json({error:'Evenement invalide'},400);
+        return json({methods:await publicPaymentMethods(db,id)});
+    }
+    if(path==='/api/public/events' && request.method==='GET'){
+        return json({events:await marketplaceEvents(db)});
+    }
     // VERIFICATION DE SESSION
 
     const token = request.headers
@@ -182,6 +229,10 @@ async function api(request, env) {
     if(path==='/api/drafts/save'&&request.method==='POST'){
       if(typeof body.name!=='string'||body.name.length>120||!body.design||!Number.isSafeInteger(body.price)||body.price<0) return json({error:'Brouillon invalide.'},400);
       return json({draft:check(await db.from('kb_drafts').insert({owner_id:owner,name:body.name,design:body.design,price:body.price}).select('id').single())});
+    }
+    if(path==='/api/payment-methods'){
+        const result=await paymentMethods(db,owner,request.method,body);
+        return json(result,result.error?400:200);
     }
     // DECONNEXION
 
@@ -261,6 +312,64 @@ async function api(request, env) {
         });
     }
 
+    if(path==='/api/v6/poster'&&request.method==='POST'){
+ if(!uuid(body.id)||typeof body.poster!=='string'||body.poster.length>800000||!/^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/.test(body.poster))return json({error:'Image invalide'},400);
+ const e=check(await db.from('events').update({poster_url:body.poster}).eq('id',body.id).eq('owner_id',owner).select('id').maybeSingle());return e?json({ok:true}):json({error:'Evenement introuvable'},404);
+ }
+ if(path==='/api/scanner/security'&&request.method==='GET'){
+ const rows=check(await db.from('kb_scanner_sessions').select('token_hash,device,last_seen,expires_at,kb_scanner_agents!inner(username,owner_id,active)').eq('kb_scanner_agents.owner_id',owner).eq('kb_scanner_agents.active',true).gt('expires_at',now));return json({sessions:rows});
+ }
+ if(path==='/api/scanner/revoke'&&request.method==='POST'){
+ const a=check(await db.from('kb_scanner_sessions').select('agent_id,kb_scanner_agents!inner(owner_id)').eq('token_hash',String(body.id||'')).eq('kb_scanner_agents.owner_id',owner).maybeSingle());if(!a)return json({error:'Session introuvable'},404);check(await db.from('kb_scanner_sessions').delete().eq('token_hash',body.id).eq('agent_id',a.agent_id));return json({ok:true});
+ }
+    if(path==='/api/scanner/agents'){
+        const result=await scannerAdmin(
+            db,owner,path,request.method,body
+        );
+        if(result){
+            return json(result,result.error?400:200);
+        }
+    }
+    if(path==='/api/v6/publish' && request.method==='POST'){
+        if(
+            typeof body.id !== 'string' ||
+            !/^[0-9a-f-]{36}$/i.test(body.id) ||
+            typeof body.publish !== 'boolean'
+        ){
+            return json({error:'Informations invalides.'},400);
+        }
+
+        const event=check(await db.from('events')
+            .update({is_public:body.publish})
+            .eq('id',body.id)
+            .eq('owner_id',owner)
+            .select('id,name,is_public')
+            .maybeSingle());
+
+        if(!event){
+            return json({error:'Evenement introuvable.'},404);
+        }
+
+        return json({event});
+    }
+    if(path==='/api/v6/events' && request.method==='GET'){
+      const events=check(await db.from('events').select('id,name,description,venue,is_public').eq('owner_id',owner).order('created_at',{ascending:false}).limit(100));
+      return json({events});
+    }
+    if(path==='/api/v6/events' && request.method==='POST'){
+      if(typeof body.id!=='string'||!/^[0-9a-f-]{36}$/i.test(body.id)||typeof body.description!=='string'||body.description.length>2000||typeof body.venue!=='string'||body.venue.length>200)return json({error:'Informations invalides.'},400);
+      const event=check(await db.from('events').update({description:body.description,venue:body.venue}).eq('id',body.id).eq('owner_id',owner).select('id').maybeSingle());
+      return event?json({ok:true}):json({error:'Evenement introuvable.'},404);
+    }
+    if(path==='/api/v6/counts' && request.method==='GET'){
+      const events=check(await db.from('events').select('id,name').eq('owner_id',owner).order('created_at',{ascending:false}).limit(30));
+      const counts=await Promise.all(events.map(async e=>{
+        const total=await db.from('tickets').select('code',{count:'exact',head:true}).eq('event_id',e.id);
+        const codes=await db.from('kb_access_codes').select('id,tickets!inner(event_id)',{count:'exact',head:true}).eq('tickets.event_id',e.id);
+        const available=await db.from('kb_access_codes').select('id,tickets!inner(event_id,status)',{count:'exact',head:true}).eq('tickets.event_id',e.id).eq('tickets.status','available').eq('status','available');
+        check(total);check(codes);check(available);return {name:e.name,total:total.count,codes:codes.count,available:available.count};
+      }));return json({counts});
+    }
     if (path === '/api/studio/events' && request.method === 'GET') {
         return json({events: check(await db.from('events').select('id,name').eq('owner_id',owner).order('created_at',{ascending:false}).limit(1000))});
     }
@@ -276,7 +385,7 @@ async function api(request, env) {
         const d=body.design;
         if(d?.layers && (!Array.isArray(d.layers)||d.layers.length>200||!d.layers.every(l=>l&&['image','text'].includes(l.type)&&[l.x,l.y,l.size].every(n=>Number.isFinite(n)&&n>=0&&n<=1)&&(l.type==='text'?typeof l.text==='string'&&l.text.length<=120:typeof l.src==='string'&&/^data:image\/png;base64,[A-Za-z0-9+/=]+$/.test(l.src)))))return json({error:'Calques invalides.'},400);
         if (!d || typeof d!=='object' || !['modern','minimal','premium','imported'].includes(d.style) || !/^#[0-9a-f]{6}$/i.test(d.color) || !/^#[0-9a-f]{6}$/i.test(d.ink) || !["Montserrat", "DM Sans", "Inter", "Roboto", "Open Sans", "Lato", "Poppins", "Raleway", "Nunito", "Oswald", "Bebas Neue", "Anton", "Archivo Black", "Barlow Condensed", "Teko", "Saira Condensed", "League Spartan", "Unbounded", "Orbitron", "Rajdhani", "Exo 2", "Chakra Petch", "Audiowide", "Russo One", "Black Ops One", "Bungee", "Bungee Shade", "Monoton", "Rubik Mono One", "Righteous", "Lilita One", "Passion One", "Alfa Slab One", "Abril Fatface", "Playfair Display", "Bodoni Moda", "Cormorant Garamond", "Cinzel", "Prata", "DM Serif Display", "Libre Baskerville", "Merriweather", "Lora", "Spectral", "Fraunces", "Cardo", "Vollkorn", "Crimson Text", "EB Garamond", "Old Standard TT", "Marcellus", "Forum", "Gilda Display", "Great Vibes", "Allura", "Alex Brush", "Parisienne", "Sacramento", "Dancing Script", "Pacifico", "Satisfy", "Caveat", "Kalam", "Courgette", "Cookie", "Yellowtail", "Kaushan Script", "Marck Script", "Pinyon Script", "Tangerine", "Italianno", "Mr Dafoe", "Mrs Saint Delafield", "Nothing You Could Do", "Rock Salt", "Permanent Marker", "Sedgwick Ave", "Sedgwick Ave Display", "Rubik Spray Paint", "Rubik Wet Paint", "Rubik Glitch", "Rubik Dirt", "Rubik Burned", "Rubik Beastly", "Rubik Moonrocks", "Bangers", "Luckiest Guy", "Chewy", "Boogaloo", "Fredoka", "Baloo 2", "Comfortaa", "Quicksand", "Space Grotesk", "Manrope", "Urbanist", "Outfit", "Plus Jakarta Sans", "Syne", "Fjalla One", "Arial", "Georgia"].includes(d.font) || !['date','place','category'].every(k=>typeof d[k]==='string' && d[k].length<=120) || !['logo','background'].every(k=>typeof d[k]==='string' && d[k].length<=800000 && (!d[k] || /^data:image\/(?:jpeg|png);base64,[A-Za-z0-9+/=]+$/.test(d[k]))) || !['title','logo','qr'].every(k=>Array.isArray(d[k+'Pos']) && d[k+'Pos'].length===2 && d[k+'Pos'].every(n=>Number.isFinite(n)&&n>=0&&n<=1)) || !Number.isFinite(d.qrSize)||d.qrSize<0.16||d.qrSize>0.32 || !Number.isFinite(d.logoSize)||d.logoSize<0.08||d.logoSize>0.3) return json({error:'Design invalide.'},400);
-        return json(check(await db.rpc('kb_generate',{p_owner:owner,p_name:input.name,p_quantity:input.quantity,p_price:input.price,p_design:d})),201);
+        return json(await generateWithAccess(db,env,owner,input,d),201);
     }
     if (path === '/api/studio/sell' && request.method === 'POST') {
         const codes=body.codes;
@@ -303,7 +412,7 @@ async function api(request, env) {
             }, 400);
         }
 
-        return json(check(await db.rpc('kb_generate',{p_owner:owner,p_name:input.name,p_quantity:input.quantity,p_price:input.price,p_design:{}})),201);
+        return json(await generateWithAccess(db,env,owner,input,{}),201);
     }
 
     // VENTE ET VALIDATION
@@ -406,5 +515,3 @@ export default {
         });
     }
 };
-
-

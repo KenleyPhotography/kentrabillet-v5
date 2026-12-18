@@ -1,0 +1,185 @@
+/* KENTRA MOBILE APP V7.2 */
+
+#kbMobileBar,
+#kbMobileSheet {
+    display: none;
+}
+
+@media screen and (max-width: 900px) {
+
+    body.kb-private.kb-mobile-ready:not(.locked) #kbWorkspaceNav {
+        display: none !important;
+    }
+
+    body.kb-private:not(.locked) {
+        overflow-x: hidden;
+    }
+
+
+
+    body.kb-private:not(.locked) #kbMobileBar {
+        display: grid;
+        grid-template-columns: repeat(5, minmax(0, 1fr));
+        position: fixed;
+        bottom: 0;
+        left: 0;
+        right: 0;
+        width: 100%;
+        box-sizing: border-box;
+        padding: 7px 5px calc(7px + env(safe-area-inset-bottom));
+        background: #271237;
+        border-top: 1px solid #ffffff20;
+        z-index: 1000;
+        gap: 3px;
+    }
+
+    #kbMobileBar button {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        min-width: 0;
+        min-height: 58px;
+        gap: 5px;
+        padding: 7px 2px;
+        border: 0;
+        border-radius: 12px;
+        background: transparent;
+        color: #eee9f1;
+        font: 600 10px Montserrat, sans-serif;
+        cursor: pointer;
+        margin: 0;
+        box-shadow: none;
+    }
+
+    #kbMobileBar button.active {
+        background: #7018aa;
+        color: #fff0c6;
+    }
+
+    #kbMobileBar svg,
+    #kbMobileSheet svg {
+        width: 23px;
+        height: 23px;
+        flex-shrink: 0;
+        fill: none;
+        stroke: currentColor;
+        stroke-width: 1.7;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+    }
+
+    body.kb-private:not(.locked) #kbMobileSheet.open {
+        display: block;
+        position: fixed;
+        inset: 0;
+        background: #10081999;
+        z-index: 1100;
+    }
+
+    #kbMobileSheet .kb-sheet {
+        position: absolute;
+        bottom: 0;
+        left: 0;
+        right: 0;
+        max-height: 85vh;
+        max-height: 85dvh;
+        overflow-y: auto;
+        overscroll-behavior: contain;
+        background: #fff;
+        border-radius: 24px 24px 0 0;
+        padding: 20px 16px calc(24px + env(safe-area-inset-bottom));
+        color: #271237;
+    }
+
+    .kb-sheet-head {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        margin-bottom: 20px;
+    }
+
+    .kb-sheet-head strong {
+        font: 800 20px Montserrat, sans-serif;
+    }
+
+    #kbMobileSheet .kb-close {
+        width: 44px;
+        height: 44px;
+        border: 0;
+        border-radius: 50%;
+        background: #eee9f1;
+        color: #271237;
+    }
+
+    .kb-mobile-grid {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 10px;
+    }
+
+    #kbMobileSheet .kb-menu-item {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 10px;
+        min-height: 94px;
+        min-width: 0;
+        padding: 10px 4px;
+        border: 1px solid #eee9f1;
+        border-radius: 14px;
+        background: #f8f5fa;
+        color: #271237;
+        font: 600 11px Montserrat, sans-serif;
+        text-align: center;
+        overflow-wrap: anywhere;
+        margin: 0;
+        box-shadow: none;
+    }
+
+    #kbMobileSheet .kb-menu-item svg {
+        color: #7018aa;
+        width: 26px;
+        height: 26px;
+    }
+
+    #kbMobileSheet .kb-logout {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 10px;
+        width: 100%;
+        min-height: 48px;
+        margin-top: 18px;
+        background: #fff1f2;
+        color: #b42335;
+        border: 0;
+        border-radius: 12px;
+        font-weight: 700;
+    }
+
+
+
+
+
+
+}
+
+@media screen and (max-width: 350px) {
+    #kbMobileBar button {
+        font-size: 9px;
+    }
+
+    .kb-mobile-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+@media print {
+    #kbMobileBar,
+    #kbMobileSheet {
+        display: none !important;
+    }
+}
+@media screen and (max-width:900px){body.kb-private:not(.kb-mobile-ready):not(.locked) #kbWorkspaceNav{display:flex;position:static;width:100%;height:auto}#kbMobileSheet .kb-sheet{max-width:620px;margin-inline:auto}#kbMobileBar button{font-size:11px}#kbMobileBar button.active{color:#fff0c6} }

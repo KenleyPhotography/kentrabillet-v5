@@ -1,0 +1,13 @@
+/* Kentra hero V7.4 */
+.kb-public .hero .kb-ticket-show{width:100%;min-width:0;max-width:620px;margin:auto;background:none;box-shadow:none;position:relative}
+.kb-public .hero .kb-ticket-motion{display:block;height:clamp(300px,38vw,460px);padding:0 14px;overflow:hidden;background:none;position:relative;mask-image:linear-gradient(transparent,#000 9%,#000 91%,transparent)}
+.kb-public .kb-ticket-track{display:flex;flex-direction:column;gap:18px;width:100%;animation:kbRealScroll 15s linear infinite;will-change:transform}
+.kb-public .hero .kb-ticket-motion img{display:block;width:100%;max-width:none;height:auto;flex:none;object-fit:contain;animation:none;transform:none;background:none;box-shadow:none;filter:drop-shadow(0 6px 5px #27123720)}
+.kb-public .kb-ticket-motion.paused .kb-ticket-track{animation-play-state:paused}
+@keyframes kbRealScroll{to{transform:translateY(calc(-50% - 9px))}}
+.kb-public .kb-motion-controls{display:flex;justify-content:center;gap:10px;margin-top:12px}
+.kb-public .kb-motion-controls button{display:grid;place-items:center;width:46px;height:46px;padding:0;border:1px solid #7018aa;border-radius:50%;background:#fff0c6;color:#7018aa}
+.kb-public .kb-motion-controls button[aria-pressed=true]{background:#7018aa;color:#fff0c6}
+.kb-public .kb-motion-controls svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+@media(max-width:900px){.kb-public .hero .kb-ticket-show{max-width:520px}.kb-public .hero .kb-ticket-motion{height:clamp(240px,65vw,350px);padding-inline:8px}}
+@media(prefers-reduced-motion:reduce){.kb-public .kb-ticket-track{animation:none}}

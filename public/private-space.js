@@ -1,0 +1,1 @@
+(()=>{document.getElementById('privateLogin').onclick=()=>openLogin();document.getElementById('accountButton').onclick=()=>{if(document.body.classList.contains('locked'))openLogin();else location.hash='dashboard';};})();

@@ -1,0 +1,84 @@
+body.kb-private.locked>main>section:not(#privateWelcome),body.kb-private.locked>main>.trust-strip{display:none!important}#privateWelcome{text-align:center;min-height:65vh;display:grid;align-content:center;justify-items:center;gap:18px;padding:24px}#privateWelcome h1{margin:0;font-size:clamp(36px,7vw,72px)}#privateWelcome a{color:#7018aa}@media print{#privateWelcome{display:none!important}}
+/* KENTRA - Scanner modal alignment */
+#loginDialog a[href="/agent"],
+#loginDialog a[href="/agent.html"],
+#loginDialog a[href^="/agent?"] {
+    display: flex !important;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    width: fit-content;
+    max-width: 100%;
+    min-height: 44px;
+    margin: 18px auto 0 !important;
+    padding: 12px 24px;
+    box-sizing: border-box;
+    background: #FFF0C6;
+    color: #7018AA;
+    border: 1px solid #7018AA;
+    border-radius: 12px;
+    text-align: center;
+    text-decoration: none;
+    font-family: Montserrat, sans-serif;
+    font-size: 14px;
+    font-weight: 600;
+}
+
+#loginDialog a[href="/agent"]:hover,
+#loginDialog a[href="/agent.html"]:hover {
+    background: #7018AA;
+    color: #FFF0C6;
+}
+
+
+/* Scanner link - compact and centered */
+#loginDialog a[href="/agent"],
+#loginDialog a[href="/agent.html"],
+#loginDialog a[href^="/agent?"] {
+    display: flex !important;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    width: fit-content;
+    max-width: 100%;
+    min-height: 36px;
+    margin: 8px auto 0 !important;
+    padding: 4px 8px !important;
+    background: transparent !important;
+    border: none !important;
+    box-shadow: none !important;
+    color: #7018AA !important;
+    font-size: 13px;
+    font-weight: 600;
+    text-align: center;
+    text-decoration: none;
+}
+
+#loginDialog a[href^="/agent"]:hover {
+    background: transparent !important;
+    color: #7018AA !important;
+    text-decoration: underline;
+}
+
+#loginDialog a[href^="/agent"] svg {
+    width: 18px;
+    height: 18px;
+    flex-shrink: 0;
+}
+
+#loginDialog {
+    box-sizing: border-box;
+    max-width: calc(100% - 24px);
+    max-height: calc(100dvh - 24px);
+    overflow-y: auto;
+}
+
+#loginDialog .login-content {
+    padding: clamp(16px, 4vw, 28px);
+}
+
+#loginDialog .kb-signup-link {
+    margin-top: 10px;
+    text-align: center;
+}
+
