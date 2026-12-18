@@ -1,0 +1,16 @@
+@media screen {
+body.kb-private .kb-compact-btn{display:inline-flex;align-items:center;justify-content:center;gap:7px;min-width:0;min-height:44px;padding:8px 12px;font-size:13px;line-height:1.2;white-space:normal;border-radius:10px;}
+body.kb-private .kb-compact-btn svg{width:19px;height:19px;flex:none;}
+body.kb-private #kbStockTools.kb-print-compact{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:9px;align-items:stretch;background:#fff;padding:14px;border-radius:14px;}
+#kbStockTools.kb-print-compact #kbEvents{grid-column:1/-1;min-width:0;width:100%;}
+#kbStockTools.kb-print-compact label[data-kb-mode=print]{grid-column:1/-1;display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:13px;}
+#kbStockTools.kb-print-compact #kbPerPage{width:85px;min-width:0;}
+#kbStockTools.kb-print-compact :is(#kbLoad,#kbAll,#kbSelectPage){grid-column:span 2;}
+#kbStockTools.kb-print-compact #kbPrint{grid-column:1/-1;background:#7018aa;color:white;border:0;}
+#kbStockTools.kb-print-compact :is(#kbPng,#kbJpg){grid-column:span 3;}
+#kbStockTools.kb-print-compact :is(#kbPrev,#kbNext){grid-column:span 3;}
+body.kb-private #kbStockTools.kb-print-compact button:not(#kbPrint){background:#f3edf8;color:#7018aa;border:1px solid #e8deef;}
+body.kb-private #kbStockTools[hidden],body.kb-private #kbStockTools [hidden]{display:none!important;}
+body.kb-private #kbStock .kb-row{min-width:0;overflow-wrap:anywhere;}
+@media(max-width:600px){body.kb-private #kbStockTools.kb-print-compact{padding:10px;gap:6px;}body.kb-private #kbStockTools.kb-print-compact :is(#kbLoad,#kbAll,#kbSelectPage){flex-direction:column;font-size:11px;padding:7px 3px;}body.kb-private #ticketStudio{padding:12px;min-width:0;}body.kb-private #kbStock .kb-row{font-size:11px;gap:6px;}}
+}
