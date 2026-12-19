@@ -26,7 +26,8 @@ export async function sendKentraEmail(env, data) {
         method: "POST",
         headers: {
             Authorization: `Bearer ${env.RESEND_API_KEY}`,
-            "Content-Type": "application/json"
+            "Content-Type": "application/json",
+            ...(data.idempotencyKey ? {"Idempotency-Key":data.idempotencyKey} : {})
         },
         body: JSON.stringify({
             from: `${sender || "KentraBillet"} <kentrabillet@kenleyelysee.com>`,

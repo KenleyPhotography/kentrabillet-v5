@@ -1,0 +1,94 @@
+﻿.kp-option{
+    display:flex!important;
+    align-items:center;
+    gap:12px;
+    border:1px solid #DED5E5;
+    padding:16px;
+    border-radius:12px;
+    cursor:pointer;
+}
+
+.kp-option:has(input:checked){
+    background:#F5EAFB;
+    border-color:#7018AA;
+}
+
+.kp-option input{
+    width:18px!important;
+    height:18px;
+    accent-color:#7018AA;
+    flex-shrink:0;
+}
+
+#kpForm{
+    display:grid;
+    gap:12px;
+}
+
+#kpForm input:not([type=checkbox]),
+#kpForm textarea,.kp-share input{
+    width:100%;
+    box-sizing:border-box;
+    border:1px solid #DED5E5;
+    border-radius:10px;
+    padding:13px;
+    font:inherit;
+    background:#FAF8FC;
+    color:#271237;
+}
+
+.kp-share{
+    display:flex;
+    align-items:center;
+    flex-wrap:wrap;
+    gap:8px;
+    padding:14px;
+    margin:12px 0;
+    background:#F8F5FA;
+    border-radius:12px;
+}
+
+.kp-share strong{
+    width:100%;
+    font-size:13px;
+}
+
+.kp-share input{
+    flex:1 1 180px;
+    min-width:0;
+}
+
+.kp-card{
+    background:white;
+    border:1px solid #EEE9F1;
+    border-radius:16px;
+    padding:20px;
+    margin:16px 0;
+    overflow-wrap:anywhere;
+}
+
+.kp-result{
+    display:grid;
+    gap:8px;
+    margin:16px 0;
+    font-size:13px;
+}
+
+.kp-result progress{
+    width:100%;
+    height:12px;
+    accent-color:#7018AA;
+}
+
+@media(max-width:600px){
+    .kp-card{padding:14px}
+    .kp-share input{flex-basis:100%}
+    .kp-share button,.kp-share a{
+        flex:1;
+        text-align:center;
+    }
+}
+
+@media print{
+    #pollsPublic,#kpManager{display:none!important}
+}

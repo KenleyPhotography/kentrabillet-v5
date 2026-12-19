@@ -82,3 +82,36 @@ body.kb-private.locked>main>section:not(#privateWelcome),body.kb-private.locked>
     text-align: center;
 }
 
+
+/* KENTRA FORGOT PASSWORD FINAL */
+
+#loginForm #kbForgotPassword{
+    position:static!important;
+    display:flex!important;
+    justify-content:flex-end!important;
+    align-items:center!important;
+    width:100%!important;
+    box-sizing:border-box!important;
+    margin:4px 0 8px!important;
+    padding:2px 0!important;
+    min-height:24px!important;
+    height:auto!important;
+    font-size:12px!important;
+    font-weight:600!important;
+    line-height:1.4!important;
+    color:#7018AA!important;
+    background:transparent!important;
+    border:0!important;
+    box-shadow:none!important;
+    text-decoration:none!important;
+    transform:none!important;
+}
+
+#loginForm #kbForgotPassword:hover{
+    text-decoration:underline!important;
+}
+
+#loginForm #loginMsg:empty{
+    display:none!important;
+}
+

@@ -1,4 +1,4 @@
-﻿(() => {
+(() => {
     if (document.getElementById("kentraAssistant")) return;
 
     const root = document.createElement("div");
@@ -36,7 +36,7 @@
                     Comment utiliser mon billet ?
                 </button>
 
-                <div id="kaGuide" hidden>
+                <button class="ka-option" data-guide="login">Comment me connecter ?</button><button class="ka-option" data-guide="create">Créer mes billets</button><button class="ka-option" data-guide="sell">Vendre mes billets</button><div id="kaGuide" hidden>
                     <small id="kaProgress"></small>
                     <div class="ka-track">
                         <div id="kaBar"></div>
@@ -69,6 +69,9 @@
     const $ = id => document.getElementById(id);
 
     const guides = {
+ login:[['Mon espace','Ouvrez Mon espace puis saisissez vos identifiants.'],['Inscription','Créez un compte avec votre code d’accès.']],
+ create:[['Studio design','Créez ou importez votre design.'],['Multiplication','Indiquez quantité et prix puis générez les billets.']],
+ sell:[['Point de vente','Sélectionnez un événement et les billets disponibles.'],['Vente','Indiquez le client puis validez la vente.'],['Paiements clients','Pour un achat en ligne, vérifiez le transfert avant confirmation.']],
         achat: [
             ["Choisissez votre événement",
              "Consultez les activités publiées sur la page d'accueil."],
@@ -80,7 +83,7 @@
              "Les comptes MonCash ou NatCash dépendent de l'organisateur."],
 
             ["Service d'achat",
-             "Attendez l'activation du paiement avant tout transfert."],
+             "Consultez le mode de paiement et contactez l’organisateur avant le transfert."],
 
             ["Votre billet",
              "Si vous disposez déjà d'un code d'accès, utilisez le formulaire de récupération."]
@@ -108,7 +111,7 @@
              "Si aucun moyen de paiement n'est disponible, l'achat est indisponible."],
 
             ["Attention",
-             "N'effectuez aucun transfert tant que le service d'achat n'est pas activé."]
+             "Indiquez le numéro payeur et la référence. Le billet arrive par e-mail après confirmation."]
         ],
 
         entry: [

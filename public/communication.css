@@ -1,0 +1,224 @@
+﻿.kc-panel,.kc-inbox{
+    font-family:Montserrat,"DM Sans",Arial,sans-serif;
+    color:#271237;
+    box-sizing:border-box;
+    min-width:0;
+}
+
+.kc-panel{
+    max-width:760px;
+    margin:32px auto;
+    background:#fff;
+    border:1px solid #EEE9F1;
+    border-radius:20px;
+    padding:clamp(18px,4vw,36px);
+}
+
+.kc-heading span,.kc-inbox-header small{
+    font-size:11px;
+    font-weight:800;
+    letter-spacing:1.5px;
+    color:#7018AA;
+}
+
+.kc-heading h2,.kc-inbox h2{
+    color:#271237;
+    font-size:clamp(23px,4vw,34px);
+    margin:10px 0;
+}
+
+.kc-panel form{
+    display:grid;
+    gap:16px;
+}
+
+.kc-panel label{
+    display:grid;
+    gap:8px;
+    font-size:13px;
+    font-weight:650;
+}
+
+.kc-panel input,.kc-panel select,.kc-panel textarea,
+.kc-filters input,.kc-filters select{
+    box-sizing:border-box;
+    width:100%;
+    min-width:0;
+    border:1px solid #DED5E5;
+    background:#FAF8FC;
+    border-radius:10px;
+    padding:13px;
+    font:inherit;
+    color:#271237;
+}
+
+.kc-panel textarea{resize:vertical}
+
+.kc-panel button,.kc-primary,#kcRefresh{
+    border:0;
+    background:#7018AA;
+    color:white;
+    padding:12px 18px;
+    border-radius:10px;
+    font:inherit;
+    font-size:13px;
+    font-weight:700;
+    cursor:pointer;
+}
+
+.kc-status[data-state="success"]{color:#16804A}
+.kc-status[data-state="error"]{color:#B42318}
+
+.kc-inbox:not(.kb-active){display:none!important}
+
+.kc-inbox.kb-active{
+    display:block!important;
+    padding:clamp(12px,3vw,28px);
+}
+
+.kc-inbox-header{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:15px;
+    flex-wrap:wrap;
+}
+
+.kc-stats{
+    display:grid;
+    grid-template-columns:repeat(3,minmax(0,1fr));
+    gap:12px;
+    margin:24px 0;
+}
+
+.kc-stats article{
+    background:#fff;
+    border:1px solid #EEE9F1;
+    border-radius:16px;
+    padding:clamp(12px,3vw,24px);
+    display:grid;
+    gap:6px;
+}
+
+.kc-stats strong{
+    font-size:clamp(22px,4vw,36px);
+    color:#7018AA;
+}
+
+.kc-stats span{
+    font-size:12px;
+    color:#706678;
+}
+
+.kc-filters{
+    display:grid;
+    grid-template-columns:2fr 1fr;
+    gap:12px;
+    margin-bottom:18px;
+}
+
+.kc-message{
+    background:#fff;
+    border:1px solid #EEE9F1;
+    border-radius:16px;
+    padding:18px;
+    margin-bottom:14px;
+    overflow-wrap:anywhere;
+}
+
+.kc-message[data-status="unread"]{
+    border-left:4px solid #7018AA;
+}
+
+.kc-message-header,.kc-identity{
+    display:flex;
+    align-items:center;
+    gap:12px;
+    min-width:0;
+}
+
+.kc-message-header{
+    justify-content:space-between;
+    flex-wrap:wrap;
+}
+
+.kc-identity small{
+    display:block;
+    margin-top:5px;
+    color:#706678;
+    font-size:11px;
+}
+
+.kc-avatar{
+    background:#FFF0C6;
+    color:#7018AA;
+    width:44px;
+    height:44px;
+    flex:0 0 44px;
+    display:grid;
+    place-items:center;
+    border-radius:50%;
+    font-weight:800;
+}
+
+.kc-badge{
+    background:#EEE9F1;
+    color:#7018AA;
+    padding:6px 10px;
+    border-radius:20px;
+    font-size:11px;
+    font-weight:700;
+}
+
+.kc-message-text{
+    background:#FAF8FC;
+    padding:16px;
+    border-radius:10px;
+    white-space:pre-wrap;
+    line-height:1.7;
+    font-size:14px;
+}
+
+.kc-date{
+    color:#706678;
+    font-size:11px;
+}
+
+.kc-actions{
+    display:flex;
+    gap:8px;
+    flex-wrap:wrap;
+    margin-top:16px;
+}
+
+.kc-secondary{
+    background:white;
+    color:#7018AA;
+    border:1px solid #DED5E5;
+    border-radius:9px;
+    padding:10px 13px;
+    font-size:12px;
+    font-weight:650;
+    text-decoration:none;
+    cursor:pointer;
+}
+
+#kcUnreadBadge:not(:empty){
+    background:#FFF0C6;
+    color:#7018AA;
+    border-radius:20px;
+    padding:2px 7px;
+}
+
+@media(max-width:600px){
+    .kc-filters{grid-template-columns:1fr}
+    .kc-stats{gap:6px}
+    .kc-stats span{font-size:10px}
+    .kc-message{padding:13px}
+    .kc-actions>*{flex:1;text-align:center}
+    .kc-panel{margin:18px 0}
+}
+
+@media print{
+    #feedbackPublic,#feedbackInbox{display:none!important}
+}

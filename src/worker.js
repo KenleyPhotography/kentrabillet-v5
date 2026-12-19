@@ -1,3 +1,10 @@
+const SESSION_TTL = 30 * 24 * 60 * 60;
+import { publicPolls, ownerPolls } from './polls.js';
+import { publicFeedbackSettings, ownerFeedbackSettings } from './feedback-settings.js';
+import { submitFeedback, feedbackInbox, updateFeedback } from './feedback.js';
+import {accountPublic,changePassword} from './account-v81.js';
+import {codes81} from './codes-v81.js';
+import {publicPurchase,ownerPurchase} from './purchases.js';
 import { marketplaceEvents } from './marketplace.js';
 import { paymentMethods, publicPaymentMethods } from './payments.js';
 import { scannerAdmin, scannerToken } from './scanner.js';
@@ -146,8 +153,8 @@ async function api(request, env) {
         if(auth.error||auth.data.user?.id!==profile.id) return json({error:'Identifiants incorrects ou adresse non confirmée.'},401);
         // Use a fresh service client: signInWithPassword changes the auth client session.
         const service=getSupabase(env),token=crypto.randomUUID()+crypto.randomUUID();
-        check(await service.from('sessions').insert({token_hash:await hash(token),expires_at:now+28800,owner_id:profile.id}));
-        return json({ok:true},200,{'Set-Cookie':cookie(token,request,28800)});
+        check(await service.from('sessions').insert({token_hash:await hash(token),expires_at:now+SESSION_TTL,owner_id:profile.id}));
+        return json({ok:true},200,{'Set-Cookie':cookie(token,request,SESSION_TTL)});
     }
     const uuid=v=>typeof v==='string'&&/^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i.test(v);
     const limited=async()=>check(await db.rpc('record_login_attempt',{p_ip:await hash((request.headers.get('CF-Connecting-IP')||'local')+path),p_now:now}))>5;
@@ -192,7 +199,30 @@ async function api(request, env) {
     if(path==='/api/public/events' && request.method==='GET'){
         return json({events:await marketplaceEvents(db)});
     }
-    // VERIFICATION DE SESSION
+    if(path.startsWith('/api/public/purchase')) { if(request.method==='POST' && await limited()) return json({error:'Trop de tentatives'},429); return publicPurchase(db,env,path,request.method,body,url,json); }
+    if (['/api/account/forgot','/api/account/forgot-reset'].includes(path) && request.method==='POST'){if(await limited())return json({error:'Trop de tentatives'},429);return accountPublic(db,env,path,body,json);}
+        if(path==='/api/public/feedback' && request.method==='POST'){
+        if(await limited())
+            return json({error:'Trop de demandes'},429);
+
+        const result=await submitFeedback(db,body);
+        return json(result,result.error?400:201);
+    }
+    if(path==='/api/public/feedback-settings' && request.method==='GET'){
+        const result=await publicFeedbackSettings(db,url.searchParams.get('id'));
+        return json(result,result.error?404:200);
+    }
+    if(path==='/api/public/polls'){
+        if(request.method==='POST' && await limited())
+            return json({error:'Trop de demandes'},429);
+
+        const result=await publicPolls(
+            db,url,request.method,body
+        );
+
+        return json(result,result.error?400:200);
+    }
+// VERIFICATION DE SESSION
 
     const token = request.headers
         .get('Cookie')
@@ -234,7 +264,49 @@ async function api(request, env) {
         const result=await paymentMethods(db,owner,request.method,body);
         return json(result,result.error?400:200);
     }
-    // DECONNEXION
+    if(path.startsWith('/api/purchases')) return ownerPurchase(db,env,owner,path,request.method,body,json);
+    if(path==='/api/account/change'&&request.method==='POST'){if(await limited())return json({error:'Trop de tentatives'},429);return changePassword(db,env,owner,body,json);}
+    if(path==='/api/codes81')return codes81(db,env,owner,request.method,body,url,json);
+        if(path==='/api/feedback' && request.method==='GET'){
+        return json({messages:await feedbackInbox(db,owner)});
+    }
+
+    if(path==='/api/feedback' && request.method==='POST'){
+        const result=await updateFeedback(db,owner,body);
+        return json(result,result.error?400:200);
+    }
+    if(path==='/api/feedback-settings'){
+        const result=await ownerFeedbackSettings(db,owner,request.method,body);
+        return json(result,result.error?400:200);
+    }
+    if(path==='/api/polls'){
+        const result=await ownerPolls(
+            db,owner,request.method,body
+        );
+
+        return json(result,result.error?400:200);
+    }
+    if(path==='/api/session/renew' && request.method==='POST'){
+
+        const renewed=check(await db.from('sessions')
+            .update({expires_at:now+SESSION_TTL})
+            .eq('token_hash',tokenHash)
+            .eq('owner_id',owner)
+            .gt('expires_at',now)
+            .select('owner_id')
+            .maybeSingle());
+
+        if(!renewed){
+            return json({error:'Session invalide'},401);
+        }
+
+        return json(
+            {ok:true},
+            200,
+            {'Set-Cookie':cookie(token,request,SESSION_TTL)}
+        );
+    }
+// DECONNEXION
 
     if (
         path === '/api/logout' &&

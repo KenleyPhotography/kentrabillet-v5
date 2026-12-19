@@ -1,0 +1,81 @@
+﻿body.avis-page{
+    margin:0;
+    background:#F8F5FA;
+    color:#271237;
+    font-family:Montserrat,"DM Sans",Arial,sans-serif;
+}
+
+.avis-header{
+    background:white;
+    padding:20px;
+    text-align:center;
+    border-bottom:1px solid #EEE9F1;
+}
+
+.avis-header img{
+    width:150px;
+    height:auto;
+}
+
+.avis-page main{
+    max-width:760px;
+    margin:auto;
+    padding:24px 16px;
+}
+
+.avis-intro{
+    text-align:center;
+    padding:24px 12px;
+}
+
+.avis-intro small{
+    color:#7018AA;
+    font-weight:800;
+    letter-spacing:2px;
+    font-size:11px;
+}
+
+.avis-intro h1{
+    font-size:clamp(26px,5vw,44px);
+    overflow-wrap:anywhere;
+}
+
+.avis-page footer{
+    text-align:center;
+    padding:24px;
+    font-size:12px;
+    color:#706678;
+}
+
+.avis-page .kc-panel{
+    margin:0 auto;
+}
+
+.kc-settings{
+    padding:20px;
+    background:white;
+    border:1px solid #EEE9F1;
+    border-radius:16px;
+    margin:20px 0;
+}
+
+.kc-settings label{
+    display:flex;
+    align-items:center;
+    gap:10px;
+    margin:14px 0;
+}
+
+.kc-settings select,.kc-settings input[type=text]{
+    width:100%;
+    box-sizing:border-box;
+    padding:12px;
+    border:1px solid #DED5E5;
+    border-radius:9px;
+}
+
+.kc-settings input[type=checkbox]{
+    accent-color:#7018AA;
+    width:18px;
+    height:18px;
+}

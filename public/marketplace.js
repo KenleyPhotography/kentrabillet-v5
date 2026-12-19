@@ -42,7 +42,7 @@ function render() {
 
         if (
             typeof event.poster_url === "string" &&
-            /^data:image\/jpeg;base64,/.test(event.poster_url)
+            /^data:image\/(jpeg|png|webp);base64,/.test(event.poster_url)
         ) {
             const image = document.createElement("img");
             image.src = event.poster_url;

@@ -1,0 +1,43 @@
+﻿
+/* KENTRA POSTER FIX */
+
+#poster:not([hidden]){
+    display:block!important;
+    width:100%!important;
+    height:auto!important;
+    max-height:650px;
+    object-fit:contain!important;
+    border-radius:16px;
+    margin:0 auto 20px;
+    visibility:visible!important;
+    opacity:1!important;
+}
+
+#poster[hidden]{
+    display:none!important;
+}
+
+.event-poster{
+    position:relative;
+    width:100%;
+    aspect-ratio:4/3;
+    overflow:hidden;
+    background:#EEE9F1;
+}
+
+.event-poster img{
+    display:block!important;
+    width:100%!important;
+    height:100%!important;
+    object-fit:contain!important;
+    visibility:visible!important;
+    opacity:1!important;
+}
+
+@media(max-width:600px){
+    #poster:not([hidden]){
+        max-height:520px;
+        border-radius:12px;
+    }
+}
+
