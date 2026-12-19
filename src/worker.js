@@ -1,3 +1,4 @@
+import {codesV9} from './v9-codes.js';
 const SESSION_TTL = 30 * 24 * 60 * 60;
 import { publicPolls, ownerPolls } from './polls.js';
 import { publicFeedbackSettings, ownerFeedbackSettings } from './feedback-settings.js';
@@ -188,7 +189,8 @@ async function api(request, env) {
  const session=check(await db.from('kb_scanner_sessions').select('agent_id,kb_scanner_agents!inner(username,active,kb_profiles!inner(active))').eq('token_hash',h).gt('expires_at',now).eq('kb_scanner_agents.active',true).eq('kb_scanner_agents.kb_profiles.active',true).maybeSingle()); if(!session)return json({error:'Session expiree'},401);
  if(path==='/api/agent/logout'&&request.method==='POST'){check(await db.from('kb_scanner_sessions').delete().eq('token_hash',h));return json({ok:true},200,{'Set-Cookie':sc('',0)});}
  if(path==='/api/agent/me'&&request.method==='GET'){check(await db.from('kb_scanner_sessions').update({last_seen:new Date().toISOString()}).eq('token_hash',h));return json({username:session.kb_scanner_agents.username});}
- if(path==='/api/agent/entry'&&request.method==='POST'){if(typeof body.code!=='string'||!/^KB-[A-F0-9]{32}$/.test(body.code))return json({error:'QR invalide'},400);return check(await db.rpc('kb_scanner_validate',{p_hash:h,p_code:body.code}))?json({ok:true}):json({error:'Billet refuse ou deja utilise'},409);}
+ if(path==='/api/agent/stats'&&request.method==='GET'){const count=async(table,reason)=>{let q=db.from(table).select('id',{count:'exact',head:true}).eq('agent_id',session.agent_id);if(reason)q=q.eq('reason',reason);const r=await q;check(r);return r.count;};const [valid,invalid,used,unsold]=await Promise.all([count('kb_scanner_activity'),...['invalid','used','unsold'].map(x=>count('kb_scan_refusals',x))]);return json({valid,invalid,used,unsold,total:valid+invalid+used+unsold});}
+ if(path==='/api/agent/entry'&&request.method==='POST'){const r=check(await db.rpc('kb_scan_v9',{p_hash:h,p_code:typeof body.code==='string'&&/^KB-[A-F0-9]{32}$/.test(body.code)?body.code:''}));return r==='valid'?json({ok:true}):json({error:({used:'Billet déjà utilisé',unsold:'Billet non vendu',invalid:'Billet invalide ou non autorisé',session:'Session expirée'})[r]||'Billet refusé'},r==='session'?401:409);}
  return json({error:'Ressource introuvable'},404);
  }
     if(path==='/api/public/payment-methods' && request.method==='GET'){
@@ -266,6 +268,7 @@ async function api(request, env) {
     }
     if(path.startsWith('/api/purchases')) return ownerPurchase(db,env,owner,path,request.method,body,json);
     if(path==='/api/account/change'&&request.method==='POST'){if(await limited())return json({error:'Trop de tentatives'},429);return changePassword(db,env,owner,body,json);}
+    if(path==='/api/codes-v9')return codesV9(db,env,owner,request.method,body,url,json);
     if(path==='/api/codes81')return codes81(db,env,owner,request.method,body,url,json);
         if(path==='/api/feedback' && request.method==='GET'){
         return json({messages:await feedbackInbox(db,owner)});
@@ -306,6 +309,70 @@ async function api(request, env) {
             {'Set-Cookie':cookie(token,request,SESSION_TTL)}
         );
     }
+    // KENTRA TICKET VERIFICATION
+    if(path === '/api/tickets/verify' && request.method === 'POST') {
+
+        const code = String(body.code || '').trim().toUpperCase();
+
+        if(!/^KB-[A-F0-9]{32}$/.test(code)){
+            return json({error:'Code de billet invalide.'},400);
+        }
+
+        const ticket = check(await db.from('tickets')
+            .select(`
+                code,
+                price,
+                status,
+                created_at,
+                sold_at,
+                used_at,
+                customer_name,
+                customer_phone,
+                events!inner(name,owner_id)
+            `)
+            .eq('code',code)
+            .eq('events.owner_id',owner)
+            .maybeSingle());
+
+        if(!ticket){
+            return json({
+                error:'Billet introuvable ou non autorisé.'
+            },404);
+        }
+
+        let scanner = null;
+
+        if(ticket.status === 'used'){
+            const activity = await db.from('kb_scanner_activity')
+                .select('created_at,kb_scanner_agents(username,full_name)')
+                .eq('ticket_code',code)
+                .order('created_at',{ascending:true})
+                .limit(1)
+                .maybeSingle();
+
+            if(!activity.error){
+                scanner = activity.data?.kb_scanner_agents?.full_name
+                    || activity.data?.kb_scanner_agents?.username
+                    || null;
+            }
+        }
+
+        return json({
+            ticket:{
+                code:ticket.code,
+                event:ticket.events.name,
+                status:ticket.status,
+                price:ticket.price,
+                customer:ticket.customer_name,
+                phone:ticket.customer_phone,
+                created_at:ticket.created_at,
+                sold_at:ticket.sold_at,
+                used_at:ticket.used_at,
+                scanner
+            }
+        });
+    }
+
 // DECONNEXION
 
     if (

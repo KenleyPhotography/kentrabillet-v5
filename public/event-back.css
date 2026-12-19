@@ -1,0 +1,32 @@
+﻿#kentraBack {
+    position: fixed !important;
+    top: 16px !important;
+    left: 16px !important;
+    z-index: 99999 !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    visibility: visible !important;
+    opacity: 1 !important;
+    width: 46px !important;
+    height: 46px !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    background: #FFFFFF !important;
+    color: #7018AA !important;
+    border: 1px solid #E8DDED !important;
+    border-radius: 12px !important;
+    box-shadow: 0 4px 20px #27123725 !important;
+    text-decoration: none !important;
+}
+
+#kentraBack svg {
+    display: block !important;
+    width: 24px !important;
+    height: 24px !important;
+    fill: none !important;
+    stroke: #7018AA !important;
+    stroke-width: 2.2 !important;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}

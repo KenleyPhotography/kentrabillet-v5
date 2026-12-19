@@ -1,0 +1,198 @@
+﻿
+/* KENTRA SCANNER LOGIN */
+
+#scannerLoginDialog{
+    position:fixed;
+    inset:0;
+    margin:auto;
+    width:min(420px,calc(100% - 28px));
+    max-width:420px;
+    max-height:calc(100dvh - 28px);
+    height:fit-content;
+    padding:0;
+    border:0;
+    border-radius:20px;
+    background:#fff;
+    color:#271237;
+    box-sizing:border-box;
+    font-family:Montserrat,sans-serif;
+    overflow-y:auto;
+    overflow-x:hidden;
+    scrollbar-width:none;
+    box-shadow:0 30px 100px #27123740;
+}
+
+#scannerLoginDialog::-webkit-scrollbar{
+    display:none;
+}
+
+#scannerLoginDialog::backdrop{
+    background:#27123799;
+    backdrop-filter:blur(7px);
+}
+
+#scannerLoginDialog .scanner-login-content{
+    padding:30px;
+    position:relative;
+}
+
+#scannerLoginDialog h2{
+    font-size:28px;
+    font-weight:700;
+    letter-spacing:-1px;
+    margin:8px 0;
+    text-align:center;
+}
+
+#scannerLoginDialog .scanner-description{
+    font-size:12px;
+    color:#776c80;
+    line-height:1.6;
+    text-align:center;
+    margin:0 0 24px;
+}
+
+#scannerLoginDialog #login{
+    display:grid;
+    gap:8px;
+    width:100%;
+    padding:0;
+    margin:0;
+}
+
+#scannerLoginDialog label{
+    font-size:12px;
+    font-weight:600;
+    margin:3px 0 0;
+}
+
+#scannerLoginDialog input{
+    width:100%;
+    min-width:0;
+    min-height:44px;
+    box-sizing:border-box;
+    padding:12px;
+    border:1px solid #e0d5e7;
+    border-radius:10px;
+    background:#fcfafd;
+    color:#271237;
+    font-family:inherit;
+    font-size:13px;
+    outline:none;
+}
+
+#scannerLoginDialog input:focus{
+    border-color:#7018aa;
+}
+
+#scannerLoginDialog .scanner-password{
+    display:flex;
+    align-items:center;
+    gap:8px;
+    border:1px solid #e0d5e7;
+    border-radius:10px;
+    background:#fcfafd;
+    padding:0 8px 0 12px;
+}
+
+#scannerLoginDialog .scanner-password input{
+    border:0;
+    background:transparent;
+    box-shadow:none;
+    padding:12px 0;
+    flex:1;
+}
+
+#scannerLoginDialog svg{
+    width:18px;
+    height:18px;
+    fill:none;
+    stroke:currentColor;
+    stroke-width:1.7;
+    stroke-linecap:round;
+    stroke-linejoin:round;
+    flex-shrink:0;
+}
+
+#scannerLoginDialog .scanner-password>svg{
+    color:#96859f;
+}
+
+#scannerTogglePassword{
+    display:grid;
+    place-items:center;
+    width:36px;
+    min-height:36px;
+    padding:0;
+    background:transparent;
+    border:0;
+    color:#96859f;
+    box-shadow:none;
+}
+
+#scannerLoginDialog .scanner-submit{
+    width:100%;
+    min-height:46px;
+    margin-top:8px;
+    padding:12px;
+    background:#7018aa;
+    color:#fff;
+    border:0;
+    border-radius:10px;
+    font-size:13px;
+    font-weight:700;
+}
+
+#scannerLoginDialog .scanner-submit:hover{
+    background:#591387;
+}
+
+#scannerLoginDialog .scanner-close{
+    position:absolute;
+    top:12px;
+    right:12px;
+    width:32px;
+    height:32px;
+    display:grid;
+    place-items:center;
+    border-radius:9px;
+    background:#eee9f1;
+    color:#271237;
+}
+
+#scannerLoginDialog .scanner-organizer{
+    display:block;
+    width:fit-content;
+    margin:16px auto 0;
+    font-size:12px;
+    font-weight:600;
+    color:#7018aa;
+    text-decoration:none;
+}
+
+#scannerLoginMsg{
+    font-size:12px;
+    color:#9d3a50;
+    margin:3px 0;
+    overflow-wrap:anywhere;
+}
+
+#scannerLoginMsg:empty{
+    display:none;
+}
+
+@media(max-width:600px){
+
+    #scannerLoginDialog .scanner-login-content{
+        padding:24px 20px;
+    }
+
+    #scannerLoginDialog h2{
+        font-size:24px;
+    }
+
+    #scannerLoginDialog input{
+        font-size:16px;
+    }
+}
+

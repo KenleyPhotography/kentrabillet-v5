@@ -20,3 +20,19 @@ node_modules/
 
 
 change-resend.ps1
+
+backups/
+*.bak
+
+.env
+.env.*
+.dev.vars
+.dev.vars.*
+node_modules/
+.wrangler/
+backups/
+*.bak
+*.pem
+*.key
+Kentra-Database-Audit.txt
+

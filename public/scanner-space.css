@@ -1,0 +1,398 @@
+﻿
+/* KENTRA SCANNER WORKSPACE */
+
+body.k81-scan:has(#scan:not([hidden])){
+    background:#F5F2F7;
+    font-family:Montserrat,sans-serif;
+    color:#271237;
+}
+
+body.k81-scan:has(#scan:not([hidden])) main{
+    width:min(1200px,100%);
+    max-width:1200px;
+    margin:0 auto;
+    padding:24px;
+    background:transparent;
+    box-shadow:none;
+}
+
+body.k81-scan:has(#scan:not([hidden])) main>img,
+body.k81-scan:has(#scan:not([hidden])) main>h1,
+body.k81-scan:has(#scan:not([hidden])) main>a,
+body.k81-scan:has(#scan:not([hidden])) main>#msg{
+    display:none!important;
+}
+
+#scan{
+    display:grid;
+    gap:24px;
+    width:100%;
+    min-width:0;
+}
+
+#scan[hidden]{
+    display:none!important;
+}
+
+#scan svg{
+    width:21px;
+    height:21px;
+    fill:none;
+    stroke:currentColor;
+    stroke-width:1.7;
+    stroke-linecap:round;
+    stroke-linejoin:round;
+    flex-shrink:0;
+}
+
+.ks-header{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    padding:16px 20px;
+    border-radius:14px;
+    background:white;
+}
+
+.ks-header img{
+    width:135px!important;
+    max-height:65px;
+    object-fit:contain;
+    margin:0!important;
+}
+
+#scan #logout{
+    display:grid;
+    place-items:center;
+    width:42px;
+    height:42px;
+    padding:0;
+    border:0;
+    background:#F0E8F6;
+    color:#7018AA;
+    border-radius:10px;
+}
+
+.ks-heading{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:12px;
+}
+
+.ks-heading small{
+    color:#7018AA;
+    font-size:10px;
+    font-weight:700;
+    letter-spacing:1.5px;
+}
+
+.ks-heading h1{
+    margin:7px 0;
+    font-size:clamp(24px,4vw,36px);
+    letter-spacing:-1px;
+    line-height:1.2;
+}
+
+.ks-heading p{
+    margin:0;
+    font-size:13px;
+    color:#796C83;
+}
+
+.ks-heading>svg{
+    width:34px!important;
+    height:34px!important;
+    color:#7018AA;
+}
+
+.ks-layout{
+    display:grid;
+    grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);
+    gap:20px;
+    align-items:start;
+}
+
+.ks-card{
+    min-width:0;
+    background:#fff;
+    border:1px solid #EEE9F1;
+    border-radius:18px;
+    padding:22px;
+    box-shadow:0 5px 24px #27123706;
+}
+
+.ks-toolbar{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    margin-bottom:18px;
+}
+
+.ks-toolbar h3{
+    display:flex;
+    align-items:center;
+    gap:8px;
+    margin:0;
+    font-size:15px;
+}
+
+.ks-toolbar h3 svg{
+    color:#7018AA;
+}
+
+#ksCameraState{
+    background:#F2EDF5;
+    color:#796C83;
+    border-radius:20px;
+    padding:6px 10px;
+    font-size:11px;
+}
+
+#ksCameraState.active{
+    color:#16784A;
+    background:#E5F7ED;
+}
+
+.ks-viewport{
+    position:relative;
+    display:grid;
+    place-items:center;
+    overflow:hidden;
+    width:100%;
+    aspect-ratio:4/3;
+    max-height:420px;
+    border-radius:14px;
+    background:#271237;
+}
+
+#scan #video{
+    position:absolute;
+    inset:0;
+    width:100%;
+    height:100%;
+    max-height:none;
+    object-fit:contain;
+    border-radius:0;
+}
+
+#ksPlaceholder{
+    display:grid;
+    justify-items:center;
+    gap:12px;
+    color:white;
+    text-align:center;
+    padding:16px;
+}
+
+#ksPlaceholder svg{
+    width:76px!important;
+    height:76px!important;
+    color:#CDA5E9;
+    margin-bottom:8px;
+}
+
+#ksPlaceholder strong{
+    font-size:14px;
+}
+
+#ksPlaceholder small{
+    font-size:11px;
+    color:#C7B5D2;
+}
+
+#ksFrame{
+    position:absolute;
+    width:56%;
+    aspect-ratio:1;
+    max-height:85%;
+    border:2px solid #D2A4F1;
+    border-radius:16px;
+    box-shadow:0 0 0 1000px #170B2530;
+    pointer-events:none;
+    overflow:hidden;
+}
+
+#ksFrame span{
+    position:absolute;
+    top:0;
+    left:8%;
+    width:84%;
+    height:2px;
+    background:#E5B9FF;
+    box-shadow:0 0 12px #D5A0F8;
+    animation:ksScanLine 2.5s ease-in-out infinite alternate;
+}
+
+@keyframes ksScanLine{
+    from{top:5%}
+    to{top:95%}
+}
+
+.ks-actions{
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    gap:10px;
+    margin-top:16px;
+}
+
+#scan button,
+#scan .ks-secondary{
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    gap:9px;
+    min-height:46px;
+    border-radius:10px;
+    font-family:inherit;
+    font-size:12px;
+    font-weight:600;
+    cursor:pointer;
+}
+
+#scan #camera,
+#scan #entry button{
+    background:#7018AA;
+    color:white;
+    border:0;
+}
+
+#scan #camera{
+    grid-column:1/-1;
+}
+
+#scan .ks-secondary{
+    background:#F8F4FA;
+    border:1px solid #E8DFEE;
+    color:#7018AA;
+    padding:12px;
+}
+
+.ks-import{
+    position:relative;
+    overflow:hidden;
+}
+
+.ks-import input{
+    position:absolute;
+    inset:0;
+    opacity:0;
+    cursor:pointer;
+}
+
+.ks-result-icon{
+    width:52px;
+    height:52px;
+    display:grid;
+    place-items:center;
+    border-radius:14px;
+    color:#7018AA;
+    background:#F2E7F9;
+}
+
+.ks-result-icon svg{
+    width:27px!important;
+    height:27px!important;
+}
+
+.ks-verification h3{
+    margin:18px 0 8px;
+    font-size:20px;
+    letter-spacing:-.5px;
+}
+
+.ks-verification p{
+    font-size:12px;
+    color:#796C83;
+    line-height:1.6;
+}
+
+#scan #entry{
+    display:grid;
+    gap:12px;
+    margin-top:24px;
+}
+
+#scan #entry label{
+    font-size:12px;
+    font-weight:600;
+}
+
+#scan #code{
+    width:100%;
+    min-width:0;
+    padding:14px;
+    background:#FCFAFD;
+    border:1px solid #E0D5E7;
+    border-radius:10px;
+    color:#271237;
+    font-family:inherit;
+    font-size:13px;
+}
+
+#ksFeedback{
+    margin-top:18px;
+    padding:15px;
+    border-radius:10px;
+    background:#F5F1F8;
+    color:#796C83;
+    font-size:12px;
+    line-height:1.6;
+    overflow-wrap:anywhere;
+}
+
+#ksFeedback.success{
+    background:#E5F7ED;
+    color:#16784A;
+    border:1px solid #B7E3CA;
+}
+
+#ksFeedback.error{
+    background:#FFF0F0;
+    color:#AD3030;
+    border:1px solid #F2CACA;
+}
+
+.ks-footer{
+    background:transparent;
+    text-align:center;
+    font-size:11px;
+    color:#796C83;
+    padding:12px;
+}
+
+@media(max-width:760px){
+
+    body.k81-scan:has(#scan:not([hidden])) main{
+        padding:14px;
+    }
+
+    #scan{
+        gap:16px;
+    }
+
+    .ks-layout{
+        grid-template-columns:1fr;
+        gap:14px;
+    }
+
+    .ks-card{
+        padding:16px;
+    }
+
+    .ks-heading h1{
+        font-size:25px;
+    }
+
+    #scan #code{
+        font-size:16px;
+    }
+}
+
+@media(prefers-reduced-motion:reduce){
+    #ksFrame span{
+        animation:none;
+        top:50%;
+    }
+}
+
